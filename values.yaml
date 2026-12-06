@@ -24,6 +24,7 @@ database:
   port: "5432"
   name: n8n_db
   user: n8n
+  poolSize: 10
 
 aiTest:
   gatewayUrl: http://gateway.ai-test-system.svc.cluster.local:8080
@@ -62,3 +63,20 @@ persistence:
   size: 5Gi
 
 resources: {}
+
+# Probes hit n8n's own readiness endpoint: 200 only when the DB connection is
+# up and migrations are done. Without them a wedged connection pool leaves the
+# pod "Running" while every request returns 503 "Database is not ready!".
+probes:
+  startup:
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 60
+  readiness:
+    periodSeconds: 10
+    timeoutSeconds: 3
+    failureThreshold: 2
+  liveness:
+    periodSeconds: 10
+    timeoutSeconds: 3
+    failureThreshold: 6

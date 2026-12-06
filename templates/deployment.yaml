@@ -28,6 +28,27 @@ spec:
           args: ["start"]
           ports:
             - containerPort: 5678
+          startupProbe:
+            httpGet:
+              path: /healthz/readiness
+              port: 5678
+            periodSeconds: {{ .Values.probes.startup.periodSeconds }}
+            timeoutSeconds: {{ .Values.probes.startup.timeoutSeconds }}
+            failureThreshold: {{ .Values.probes.startup.failureThreshold }}
+          readinessProbe:
+            httpGet:
+              path: /healthz/readiness
+              port: 5678
+            periodSeconds: {{ .Values.probes.readiness.periodSeconds }}
+            timeoutSeconds: {{ .Values.probes.readiness.timeoutSeconds }}
+            failureThreshold: {{ .Values.probes.readiness.failureThreshold }}
+          livenessProbe:
+            httpGet:
+              path: /healthz/readiness
+              port: 5678
+            periodSeconds: {{ .Values.probes.liveness.periodSeconds }}
+            timeoutSeconds: {{ .Values.probes.liveness.timeoutSeconds }}
+            failureThreshold: {{ .Values.probes.liveness.failureThreshold }}
           env:
             - name: N8N_PORT
               value: "5678"
@@ -62,6 +83,8 @@ spec:
                 secretKeyRef:
                   name: {{ .Values.runtimeSecret.name | quote }}
                   key: db-password
+            - name: DB_POSTGRESDB_POOL_SIZE
+              value: {{ .Values.database.poolSize | default 10 | quote }}
             - name:  N8N_PAYLOAD_SIZE_MAX
               value: "100"
             - name: N8N_RUNNERS_ENABLED
