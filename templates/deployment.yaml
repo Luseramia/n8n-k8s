@@ -3,13 +3,6 @@ kind: Deployment
 metadata:
   name: {{ include "n8n.fullname" . }}
 spec:
-  topologySpreadConstraints:
-      - maxSkew: 1
-        topologyKey: kubernetes.io/hostname
-        whenUnsatisfiable: ScheduleAnyway
-        labelSelector:
-          matchLabels:
-            app: n8n
   replicas: {{ .Values.replicaCount }}
   selector:
     matchLabels:
@@ -22,6 +15,15 @@ spec:
         checksum/runner-config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
     spec:
       terminationGracePeriodSeconds: 120
+      securityContext:
+        fsGroup: 1000
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: n8n
       containers:
         - name: n8n
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
@@ -149,7 +151,6 @@ spec:
           securityContext:
             runAsUser: 1000
             runAsGroup: 1000
-            fsGroup: 1000 
         - name: n8n-runner
           image: "{{ .Values.runnerImage.repository }}:{{ .Values.runnerImage.tag }}"
           # command: ["sleep", "3600"]    
